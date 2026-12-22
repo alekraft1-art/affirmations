@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Affirmations</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Affirm">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="home" class="screen">
+  <button id="begin" class="pill">Begin</button>
+  <div id="dots" class="dots" role="img"><i></i><i></i><i></i></div>
+</main>
+
+<section id="game" class="screen" hidden>
+  <div id="stage"></div>
+  <button id="exit" aria-label="Leave game">×</button>
+  <button id="rep-done" hidden>
+    <span id="rep-count"></span>
+    <small>tap to continue</small>
+  </button>
+</section>
+
+<dialog id="confirm-exit">
+  <p>Leave for now?</p>
+  <div>
+    <button id="stay">Stay</button>
+    <button id="leave">Leave</button>
+  </div>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
