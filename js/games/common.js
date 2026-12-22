@@ -1,11 +1,86 @@
 // Shared by every game: canvas and frame loop, phrase layout, glow, finale timing.
 
 export const ROUNDED = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif';
+export const SERIF = 'ui-serif, "New York", Georgia, serif';
 
 export const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const random = (lo, hi) => lo + Math.random() * (hi - lo);
 export const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+/** Blends two #rrggbb colors. */
+export function mix(a, b, t, alpha = 1) {
+  const to = channels(b);
+  const [r, g, bl] = channels(a).map((v, i) => Math.round(lerp(v, to[i], clamp(t))));
+  return `rgba(${r},${g},${bl},${alpha})`;
+}
+
+/** A soft round light, added to whatever is behind it. */
+export function drawLight(ctx, x, y, radius, color, alpha) {
+  if (alpha <= 0.003 || radius <= 0) return;
+  const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  // Falls off like (1 - r)^2.4, so there's no visible edge.
+  for (let i = 0; i <= 8; i++) light.addColorStop(i / 8, mix(color, color, 0, alpha * (1 - i / 8) ** 2.4));
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = light;
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  ctx.restore();
+}
+
+/** Stars as fractions of the screen, so they survive a resize. */
+export const createStars = (count, maxY = 1) => Array.from({ length: count }, () => ({
+  x: Math.random(), y: Math.random() * maxY, size: random(0.5, 1.5), phase: random(0, 7), order: Math.random(),
+}));
+
+export function drawStars(ctx, stars, width, height, time, alphaOf) {
+  ctx.fillStyle = '#dfe6ff';
+  for (const star of stars) {
+    const alpha = alphaOf(star) * (0.75 + 0.25 * Math.sin(time * 1.3 + star.phase));
+    if (alpha <= 0.01) continue;
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.arc(star.x * width, star.y * height, star.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/**
+ * Follows one finger. Handlers get { x, y } in container pixels. A system
+ * gesture that steals the touch counts as lifting the finger.
+ * Returns a function that stops listening.
+ */
+export function trackPointer(container, { down, move, up }) {
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
+  let active = null;
+  const point = (event) => {
+    const box = container.getBoundingClientRect();
+    return { x: event.clientX - box.left, y: event.clientY - box.top };
+  };
+  const end = (event) => {
+    if (event.pointerId !== active) return;
+    active = null;
+    up?.(point(event));
+  };
+  container.addEventListener('pointerdown', (event) => {
+    if (active !== null || event.button > 0) return;
+    active = event.pointerId;
+    down?.(point(event));
+  }, options);
+  // On window, so a drag keeps working when it leaves the canvas.
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerId === active) move?.(point(event));
+  }, options);
+  window.addEventListener('pointerup', end, options);
+  window.addEventListener('pointercancel', end, options);
+  // Stops iOS's long-press magnifier and callout.
+  container.addEventListener('touchstart', (event) => event.preventDefault(), { ...options, passive: false });
+  return () => controller.abort();
+}
 
 export function createCanvas(width, height, scale) {
   const canvas = document.createElement('canvas');

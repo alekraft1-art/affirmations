@@ -17,8 +17,19 @@
 </head>
 <body>
 <main id="home" class="screen">
-  <button id="begin" class="pill">Begin</button>
-  <div id="dots" class="dots" role="img"><i></i><i></i><i></i></div>
+  <p id="date"></p>
+  <div id="armor"></div>
+  <p id="caption"></p>
+  <div id="controls">
+    <button id="begin" class="pill">Begin</button>
+    <div id="dots" class="dots" role="img"><i></i><i></i><i></i></div>
+  </div>
+  <button id="open-gallery" class="corner" aria-label="Past weeks">
+    <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+  </button>
+  <button id="open-settings" class="corner" aria-label="Settings">
+    <svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+  </button>
 </main>
 
 <section id="game" class="screen" hidden>
@@ -30,11 +41,30 @@
   </button>
 </section>
 
-<dialog id="confirm-exit">
-  <p>Leave for now?</p>
+<section id="gallery" class="screen page" hidden>
+  <header><button class="back" data-to="home" aria-label="Back">‹</button><h1>Past weeks</h1></header>
+  <div id="weeks"></div>
+</section>
+
+<section id="week" class="screen page" hidden>
+  <header><button class="back" data-to="gallery" aria-label="Back">‹</button><h1 id="week-title"></h1></header>
+  <div id="week-armor"></div>
+  <ul id="week-days"></ul>
+</section>
+
+<section id="settings" class="screen page" hidden>
+  <header><button class="back" data-to="home" aria-label="Back">‹</button><h1>Settings</h1></header>
+  <button id="export" class="row">Export data<small>Save a backup of your days</small></button>
+  <button id="import" class="row">Import data<small>Replace your days with a backup</small></button>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <p id="about"></p>
+</section>
+
+<dialog id="confirm">
+  <p id="confirm-text"></p>
   <div>
-    <button id="stay">Stay</button>
-    <button id="leave">Leave</button>
+    <button id="confirm-no"></button>
+    <button id="confirm-yes"></button>
   </div>
 </dialog>
 

@@ -43,10 +43,29 @@ button:focus-visible { outline: 2px solid #fff8; outline-offset: 4px; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 26px;
-  padding-bottom: calc(var(--safe-bottom) + 110px);
+  padding: calc(var(--safe-top) + 18px) 0 calc(var(--safe-bottom) + 58px);
 }
+#date { font-size: 15px; letter-spacing: .03em; opacity: .45; }
+#armor { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+#armor .armor { height: min(100%, 60vh); max-width: 92%; }
+#caption { position: absolute; bottom: calc(var(--safe-bottom) + 120px); font-size: 20px; opacity: 0; }
+#controls { display: flex; flex-direction: column; align-items: center; gap: 22px; transition: opacity .8s; }
+.corner {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 8px);
+  width: 48px;
+  height: 48px;
+  padding: 12px;
+  opacity: .35;
+  transition: opacity .8s;
+}
+.corner svg { display: block; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+#open-gallery { left: 14px; }
+#open-settings { right: 14px; }
+/* While a piece is being earned or a week celebrated, only the armor shows. */
+#home.quiet #controls, #home.quiet .corner { opacity: 0; pointer-events: none; }
+#home.celebrating #caption { opacity: .85; transition: opacity 1s .5s; }
+
 .pill {
   min-width: 168px;
   padding: 15px 40px;
@@ -55,13 +74,68 @@ button:focus-visible { outline: 2px solid #fff8; outline-offset: 4px; }
   font-size: 19px;
   letter-spacing: .04em;
   box-shadow: 0 0 22px -4px var(--color), inset 0 0 16px -6px var(--color);
-  transition: opacity .3s, transform .1s;
+  transition: transform .1s;
 }
 .pill:active { transform: scale(.97); }
 .pill.complete { opacity: .45; border-color: #fff4; box-shadow: none; }
 .dots { display: flex; gap: 14px; }
 .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff5; }
 .dots i.on { background: var(--color); border-color: var(--color); box-shadow: 0 0 10px var(--color); }
+
+/* Armor */
+.armor { display: block; overflow: visible; }
+.armor path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
+.armor .body path { stroke: #fff; stroke-width: 1.5; }
+.armor .body { opacity: .08; }
+.piece .line { stroke: #fff; }
+.piece.today { opacity: .15; animation: breathe 3.6s ease-in-out infinite; }
+.piece.missed { opacity: .12; }
+.piece.missed .line { stroke-width: 1.5; }
+.piece.earned .line { stroke: var(--line); }
+.piece.earned .glow { stroke: var(--piece); stroke-width: 6; opacity: .22; }
+.piece.earned .glow.wide { stroke-width: 12; opacity: .09; }
+.piece.earned .tint { fill: var(--piece); stroke: none; opacity: .08; }
+.piece .backing { fill: var(--bg); stroke: none; opacity: .92; }
+@keyframes breathe { 50% { opacity: .3; } }
+
+.piece.earning .line, .piece.earning .glow {
+  stroke-dasharray: 1.02 2;
+  stroke-dashoffset: 1.03;
+  animation: trace 1.8s cubic-bezier(.45, 0, .3, 1) .3s forwards, cool .8s ease 2.1s both;
+}
+.piece.earning .tint, .piece.earning .backing { animation: fade-in 1s ease 1.8s backwards; }
+.piece.earning .glow {
+  animation: trace 1.8s cubic-bezier(.45, 0, .3, 1) .3s forwards, cool .8s ease 2.1s both, glow-pulse 1.3s ease 2.7s;
+}
+@keyframes trace { to { stroke-dashoffset: 0; } }
+@keyframes cool { from { stroke: #fff; } }
+@keyframes glow-pulse { 40% { opacity: .5; } }
+.celebrating .piece .glow { animation: glow-pulse 2s ease-in-out .6s; }
+
+/* Gallery and settings */
+.page {
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: calc(var(--safe-top) + 8px) 20px calc(var(--safe-bottom) + 30px);
+}
+.page header { display: flex; align-items: center; margin: 0 -12px 14px; }
+.page h1 { font-size: 20px; font-weight: 500; }
+.back { width: 44px; height: 44px; font-size: 34px; line-height: 1; opacity: .6; }
+#weeks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+#weeks button { padding: 18px 8px 14px; border-radius: 20px; background: #ffffff08; font-size: 14px; }
+#weeks .armor { height: 190px; margin: 0 auto 12px; }
+#weeks p { grid-column: 1 / -1; padding: 30vh 20px 0; text-align: center; opacity: .5; }
+#week-armor .armor { height: 44vh; margin: 0 auto 20px; }
+#week-days { padding: 0; list-style: none; }
+#week-days li { display: flex; gap: 14px; padding: 13px 0; border-top: 1px solid #ffffff12; font-size: 15px; line-height: 1.35; opacity: .5; }
+#week-days li.done { opacity: 1; }
+#week-days b { flex: 0 0 92px; font-weight: 500; }
+#week-days span { flex: 1; }
+#week-days i { flex: 0 0 9px; height: 9px; margin-top: 6px; border-radius: 50%; border: 1.5px solid #fff5; }
+#week-days li.done i { background: var(--piece); border-color: var(--piece); box-shadow: 0 0 8px var(--piece); }
+.row { display: block; width: 100%; padding: 16px 2px; border-bottom: 1px solid #ffffff12; text-align: left; font-size: 17px; }
+.row small { display: block; margin-top: 3px; font-size: 14px; opacity: .5; }
+#about { margin-top: 28px; font-size: 14px; opacity: .4; }
 
 /* Game */
 #stage, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
@@ -88,6 +162,7 @@ button:focus-visible { outline: 2px solid #fff8; outline-offset: 4px; }
   font-size: 22px;
   animation: fade-in 1s ease;
 }
+#rep-done { text-shadow: 0 1px 12px #000c; }
 #rep-done small { font-size: 14px; opacity: .5; }
 
 /* Neon's switch */
@@ -124,10 +199,10 @@ button:focus-visible { outline: 2px solid #fff8; outline-offset: 4px; }
   100% { box-shadow: 0 0 0 28px transparent; }
 }
 
-/* Leave confirmation */
+/* Confirmation */
 dialog {
   margin: auto;
-  width: 260px;
+  width: 280px;
   padding: 24px 20px 16px;
   border: 1px solid #ffffff1c;
   border-radius: 22px;
@@ -138,4 +213,4 @@ dialog {
 dialog::backdrop { background: #000a; }
 dialog div { display: flex; margin-top: 18px; }
 dialog button { flex: 1; min-height: 44px; }
-#leave { opacity: .6; }
+#confirm-yes { opacity: .7; }

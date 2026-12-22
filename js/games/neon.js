@@ -1,4 +1,3 @@
-import * as audio from '../audio.js';
 import {
   ROUNDED, clamp, createCanvas, createFinale, createGlowText, createStage,
   drawGlowText, layoutPhrase, lerp, random,
@@ -30,7 +29,6 @@ export function start(container, { affirmation, rep, color, onFirstInput }, onCo
   let touched = false;
   let wall;
   let litWall;
-  let stopHum = null;
 
   const finale = createFinale(onComplete);
   const button = createSwitch(container, tap);
@@ -53,7 +51,6 @@ export function start(container, { affirmation, rep, color, onFirstInput }, onCo
   }
 
   function tap() {
-    audio.click();
     if (!touched) {
       touched = true;
       onFirstInput?.();
@@ -62,7 +59,6 @@ export function start(container, { affirmation, rep, color, onFirstInput }, onCo
     charge += 1;
     if (charge >= rules.taps) {
       charge = rules.taps;
-      audio.crackle();
       setPhase('holding');
     } else {
       spark(chunks[current], charge / rules.taps); // every tap visibly does something
@@ -73,7 +69,6 @@ export function start(container, { affirmation, rep, color, onFirstInput }, onCo
   function spark(chunk, level) {
     chunk.target = lerp(0.2, 0.95, level) * random(0.7, 1);
     chunk.timer = random(0.03, 0.15) + (level > 0.75 ? random(0.1, 0.4) * level : 0);
-    audio.crackle(lerp(0.4, 1, level));
   }
 
   function flicker(chunk, level, dt) {
@@ -98,7 +93,6 @@ export function start(container, { affirmation, rep, color, onFirstInput }, onCo
       let t = time;
       const step = SPUTTER.find(([length]) => (t -= length) < 0);
       if (step) {
-        if (step[1] > 0.2 && active.target !== step[1]) audio.crackle(0.7);
         active.target = step[1];
       } else {
         active.target = 0;
@@ -117,7 +111,6 @@ export function start(container, { affirmation, rep, color, onFirstInput }, onCo
     } else if (phase === 'flickering') {
       for (const chunk of chunks) flicker(chunk, clamp(0.35 + time * 0.6), dt);
       if (time >= FINALE_FLICKER) {
-        stopHum = audio.hum();
         setPhase('lit');
       }
     }
@@ -151,7 +144,6 @@ export function start(container, { affirmation, rep, color, onFirstInput }, onCo
 
   return {
     destroy() {
-      stopHum?.();
       stage.destroy();
       button.destroy();
     },
